@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>Passkey テストサイト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 span.logo {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: radial-gradient(circle at 30% 0%, #22c55e, #0ea5e9);
+      color: #020617;
+      font-weight: 900;
+    }
+    h2 {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 4px;
+    }
+    p, li, label, small {
+      color: #9ca3af;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    code {
+      background: #020617;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      border: 1px solid #1f2937;
+    }
+    .field {
+      margin: 10px 0 14px;
+    }
+    .field label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      color: #d1d5db;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.9rem;
+    }
+    input[type="text"]:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.05s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #020617;
+      font-weight: 600;
+      box-shadow: 0 7px 18px rgba(34, 197, 94, 0.35);
+    }
+    button.secondary {
+      background: #020617;
+      color: #e5e7eb;
+      border: 1px solid #1f2937;
+    }
+    button.danger {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #b91c1c;
+    }
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: progress;
+      box-shadow: none;
+    }
+    .status {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      min-height: 2.3em;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status.ok {
+      border-color: #15803d;
+      color: #bbf7d0;
+    }
+    .status.err {
+      border-color: #b91c1c;
+      color: #fecaca;
+    }
+    .badge {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #020617;
+      color: #9ca3af;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ef4444;
+    }
+    .dot.ok { background: #22c55e; }
+    .small-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .small-grid { grid-template-columns: 1fr; }
+      body { padding: 16px; }
+    }
+    .note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed #374151;
+      font-size: 0.8rem;
+    }
+    .note ul {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span class="logo">P</span>
+      Passkey テスト
+    </h1>
+    <p>
+      このページは <code>navigator.credentials.{create,get}</code> を使って
+      ブラウザでパスキー（WebAuthn）の登録・ログインを試すための簡易デモです。
+      ローカルストレージのみを使い、サーバーは不要です。
+    </p>
+
+    <div class="note">
+      <strong>前提条件</strong>
+      <ul>
+        <li>必ず <code>https://</code> か <code>http://localhost</code> で開いてください</li>
+        <li>PCならブラウザ＋Windows Hello / Touch ID 等、スマホなら生体認証で試せます</li>
+      </ul>
+    </div>
+
+    <h2>1. ブラウザ対応状況</h2>
+    <p>
+      <span class="badge">
+        <span id="webauthn-dot" class="dot"></span>
+        <span id="webauthn-status">チェック中...</span>
+      </span>
+    </p>
+
+    <h2>2. パスキー登録</h2>
+    <div class="small-grid">
+      <div>
+        <div class="field">
+          <label for="username">テスト用ユーザー名（任意）</label>
+          <input id="username" type="text" placeholder="例: test-user" />
+        </div>
+        <div class="btn-row">
+          <button id="btn-register" class="primary">
+            🆕 パスキーを登録する
+          </button>
+          <button id="btn-clear" class="danger">
+            🧹 保存されたデータを削除
+          </button>
+        </div>
+        <small>※ 登録したクレデンシャルIDはブラウザの localStorage にだけ保存します。</small>
+      </div>
+      <div>
+        <div id="register-status" class="status"></div>
+      </div>
+    </div>
+
+    <h2>3. ログイン（認証テスト）</h2>
+    <div class="small-grid">
+      <div>
+        <div class="btn-row">
+          <button id="btn-login" class="secondary">
+            🔐 パスキーでログイン
+          </button>
+        </div>
+        <small>※ 署名検証などの本格的なサーバー処理は行わず、認証成功／失敗のみ確認します。</small>
+      </div>
+      <div>
+        <div id="login-status" class="status"></div>
+      </div>
+    </div>
+
+    <h2>4. デバッグ情報</h2>
+    <div class="status" id="debug"></div>
+  </div>
+
+  <script>
+    // ユーティリティ: base64url <-> ArrayBuffer
+    function bufToBase64url(buf) {
+      const byteArray = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < byteArray.byteLength; i++) {
+        bin += String.fromCharCode(byteArray[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64urlToBuf(base64url) {
+      const padLen = (4 - (base64url.length % 4)) % 4;
+      const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat(padLen);
+      const bin = atob(base64);
+      const buf = new ArrayBuffer(bin.length);
+      const arr = new Uint8Array(buf);
+      for (let i = 0; i < bin.length; i++) {
+        arr[i] = bin.charCodeAt(i);
+      }
+      return buf;
+    }
+
+    function randomChallenge(len = 32) {
+      const buf = new Uint8Array(len);
+      crypto.getRandomValues(buf);
+      return buf;
+    }
+
+    // localStorage key
+    const STORAGE_KEY = "passkey-test-credential";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(el, msg, ok) {
+      el.textContent = msg;
+      el.classList.remove("ok", "err");
+      if (ok === true) el.classList.add("ok");
+      if (ok === false) el.classList.add("err");
+    }
+
+    function logDebug(obj) {
+      const debugEl = $("debug");
+      debugEl.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    // 1. 対応状況チェック
+    (function checkSupport() {
+      const has = !!(window.PublicKeyCredential && window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable);
+      if (!has) {
+        $("webauthn-dot").classList.remove("ok");
+        $("webauthn-status").textContent = "WebAuthn / Passkey 非対応か、制限された環境です";
+        return;
+      }
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+        .then((available) => {
+          if (available) {
+            $("webauthn-dot").classList.add("ok");
+            $("webauthn-status").textContent = "OK: Passkey 対応プラットフォーム認証器が利用可能です ✅";
+          } else {
+            $("webauthn-dot").classList.remove("ok");
+            $("webauthn-status").textContent = "WebAuthn は利用可能ですが、プラットフォーム認証器が見つかりません";
+          }
+        })
+        .catch((err) => {
+          $("webauthn-dot").classList.remove("ok");
+          $("webauthn-status").textContent = "チェック中にエラー: " + err;
+        });
+    })();
+
+    // 保存済みクレデンシャルを取得
+    function loadStoredCredential() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (!data || !data.credentialId) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    // 2. パスキー登録
+    $("btn-register").addEventListener("click", async () => {
+      const registerStatus = $("register-status");
+      const usernameInput = $("username");
+      const username = usernameInput.value.trim() || "test-user";
+
+      if (!window.PublicKeyCredential) {
+        setStatus(registerStatus, "このブラウザは WebAuthn / Passkey に対応していません。", false);
+        return;
+      }
+
+      const challenge = randomChallenge();
+      const userIdBytes = randomChallenge(16);
+
+      const publicKey = {
+        challenge,
+        rp: {
+          name: "Passkey Test RP",
+          id: window.location.hostname || undefined, // localhost なら自動でOK
+        },
+        user: {
+          id: userIdBytes,
+          name: username,
+          displayName: username,
+        },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },   // ES256
+          { type: "public-key", alg: -257 }, // RS256
+        ],
+        authenticatorSelection: {
+          userVerification: "required",
+          residentKey: "required",
+          authenticatorAttachment: "platform", // OS/デバイス内蔵
+        },
+        timeout: 60_000,
+        attestation: "none",
+      };
+
+      setStatus(registerStatus, "パスキー登録フローを開始します。ブラウザのダイアログを確認してください…", undefined);
+      $("btn-register").disabled = true;
+
+      try {
+        const cred = await navigator.credentials.create({ publicKey });
+        if (!cred) {
+          setStatus(registerStatus, "パスキーの作成がキャンセルされました。", false);
+          $("btn-register").disabled = false;
+          return;
+        }
+
+        const credentialId = bufToBase64url(cred.rawId);
+
+        const dataToStore = {
+          username,
+          credentialId,
+          createdAt: new Date().toISOString(),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToStore));
+
+        setStatus(
+          registerStatus,
+          `登録完了 ✅\nユーザー: ${username}\ncredentialId: ${credentialId.slice(0, 20)}...`,
+          true
+        );
+        logDebug({
+          event: "register",
+          stored: dataToStore,
+        });
+      } catch (err) {
+        console.error(err);
+        setStatus(registerStatus, "登録中にエラー: " + err, false);
+        logDebug({ event: "register-error", error: String(err) });
+      } finally {
+        $("btn-register").disabled = false;
+      }
+    });
+
+    // 3. ログイン（認証テスト）
+    $("btn-login").addEventListener("click", async () => {
+      const loginStatus = $("login-status");
+      const stored = loadStoredCredential();
+      if (!stored) {
+        setStatus(loginStatus, "保存されたクレデンシャルがありません。先に「パスキーを登録する」を実行してください。", false);
+        return;
+      }
+
+      if (!window.PublicKeyCredential) {
+        setStatus(loginStatus, "このブラウザは WebAuthn / Passkey に対応していません。", false);
+        return;
+      }
+
+      const challenge = randomChallenge();
+
+      const publicKey = {
+        challenge,
+        timeout: 60_000,
+        allowCredentials: [
+          {
+            id: base64urlToBuf(stored.credentialId),
+            type: "public-key",
+          },
+        ],
+        userVerification: "required",
+      };
+
+      setStatus(loginStatus, "認証フローを開始します。ブラウザのダイアログを確認してください…", undefined);
+      $("btn-login").disabled = true;
+
+      try {
+        const assertion = await navigator.credentials.get({ publicKey });
+        if (!assertion) {
+          setStatus(loginStatus, "認証がキャンセルされました。", false);
+          $("btn-login").disabled = false;
+          return;
+        }
+
+        // 本来はここでサーバー側で署名検証などを行う
+        setStatus(
+          loginStatus,
+          `認証成功 ✅\nユーザー: ${stored.username}\ncredentialId: ${stored.credentialId.slice(0, 20)}...`,
+          true
+        );
+        logDebug({
+          event: "login",
+          credentialId: stored.credentialId,
+          responseTypes: {
+            clientDataJSON: assertion.response.clientDataJSON.byteLength,
+            authenticatorData: assertion.response.authenticatorData.byteLength,
+            signature: assertion.response.signature.byteLength,
+          },
+        });
+      } catch (err) {
+        console.error(err);
+        setStatus(loginStatus, "認証中にエラー: " + err, false);
+        logDebug({ event: "login-error", error: String(err) });
+      } finally {
+        $("btn-login").disabled = false;
+      }
+    });
+
+    // 4. 保存データ削除
+    $("btn-clear").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      setStatus($("register-status"), "ローカルに保存していたクレデンシャル情報を削除しました。", true);
+      setStatus($("login-status"), "", undefined);
+      logDebug({ event: "clear-storage" });
+    });
+
+    // 初期デバッグ表示
+    logDebug({
+      location: window.location.href,
+      host: window.location.host,
+      userAgent: navigator.userAgent,
+      hasPublicKeyCredential: !!window.PublicKeyCredential,
+    });
+  </script>
+</body>
+</html>
